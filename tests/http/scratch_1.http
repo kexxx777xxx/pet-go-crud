@@ -1,0 +1,104 @@
+### Collection
+GET http://localhost:8080/users
+
+> {%
+    client.test("Запит успішний (200 OK)", function() {
+        client.assert(response.status === 200, "Статус не 200, а " + response.status);
+    });
+%}
+
+### Create
+POST http://localhost:8080/users
+Content-Type: application/json
+
+{
+    "name": "{{ $random.name.fullName }}",
+    "email": "{{ $random.email }}"
+}
+
+> {%
+    client.test("Запит успішний (201 OK)", function() {
+        client.assert(response.status === 201, "Статус не 200, а " + response.status);
+    });
+
+    client.global.set("userId", response.body.id);
+%}
+
+### One
+GET http://localhost:8080/users/{{ userId }}
+
+> {%
+    client.test("Запит успішний (200 OK)", function() {
+        client.assert(response.status === 200, "Статус не 200, а " + response.status);
+    });
+
+    client.global.set("prev_userId", response.body.id);
+    client.global.set("prev_name", response.body.name);
+    client.global.set("prev_email", response.body.email);
+%}
+
+### Update
+PUT http://localhost:8080/users/{{ userId }}
+Content-Type: application/json
+
+{
+  "name": "{{ $random.name.fullName }}",
+  "email": "{{ $random.email }}"
+}
+
+> {%
+    client.test("Запит успішний (200 OK)", function() {
+        client.assert(response.status === 200, "Статус не 200, а " + response.status);
+    });
+
+    client.test("Update success", function() {
+        client.assert(response.body.id === client.global.get("prev_userId"))
+        client.assert(response.body.name !== client.global.get("prev_name"))
+        client.assert(response.body.email !== client.global.get("prev_email"))
+    });
+%}
+
+
+### One [Re-check after Update]
+GET http://localhost:8080/users/{{ userId }}
+
+> {%
+    client.test("Запит успішний (200 OK)", function() {
+        client.assert(response.status === 200, "Статус не 200, а " + response.status);
+    });
+
+    client.test("Update success [Re-check]", function() {
+        client.assert(response.body.id === client.global.get("prev_userId"))
+        client.assert(response.body.name !== client.global.get("prev_name"))
+        client.assert(response.body.email !== client.global.get("prev_email"))
+    });
+%}
+
+
+### Delete
+DELETE http://localhost:8080/users/{{ userId }}
+
+> {%
+    client.test("Запит успішний (204 OK)", function() {
+        client.assert(response.status === 204, "Статус не 204, а " + response.status);
+    });
+%}
+
+### Delete [Re-check]
+DELETE http://localhost:8080/users/{{ userId }}
+
+> {%
+    client.test("юзер не знайдений (404 OK)", function() {
+        client.assert(response.status === 404, "Статус не 404, а " + response.status);
+    });
+%}
+
+### One [Re-check after Delete]
+GET http://localhost:8080/users/{{ userId }}
+
+> {%
+    client.test("юзер не знайдений (404 OK)", function() {
+        client.assert(response.status === 404, "Статус не 404, а " + response.status);
+    });
+%}
+

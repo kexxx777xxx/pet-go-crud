@@ -1,0 +1,21 @@
+services:
+  app:
+    environment:
+      GIN_MODE: release
+    restart: always
+    working_dir: /app
+    image: cosmtrek/air
+    volumes:
+      - ./:/app
+    ports:
+      - "8080:8080"
+
+  k6:
+    image: grafana/k6
+    volumes:
+      - ./tests/k6/load.js:/scripts/load.js
+    command: run /scripts/load.js
+    depends_on:
+      - app
+    profiles:
+      - test

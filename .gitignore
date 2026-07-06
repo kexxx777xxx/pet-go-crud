@@ -1,0 +1,13 @@
+# Build artifacts
+/tmp/
+*.exe
+main
+
+# air
+build-errors.log
+
+# IDE
+.idea/
+
+# OS
+.DS_Store
