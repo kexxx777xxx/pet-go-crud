@@ -5,7 +5,6 @@ import (
 	"errors"
 	"slices"
 	"sync"
-	"sync/atomic"
 )
 
 var ErrNotFound = errors.New("user not found")
@@ -13,7 +12,7 @@ var ErrNotFound = errors.New("user not found")
 type Store struct {
 	users     map[int]User
 	mu        sync.RWMutex
-	currentID atomic.Uint64
+	currentID int
 }
 
 func NewStore() *Store {
@@ -53,9 +52,10 @@ func (s *Store) Get(id int) (User, error) {
 func (s *Store) Create(in UserInput) User {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.currentID++
 
 	u := User{
-		ID:    int(s.currentID.Add(1)),
+		ID:    s.currentID,
 		Name:  in.Name,
 		Email: in.Email,
 	}
