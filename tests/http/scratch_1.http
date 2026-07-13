@@ -1,5 +1,5 @@
 ### Collection
-GET http://localhost:8080/users
+GET http://{{ host }} /users
 
 > {%
     client.test("Запит успішний (200 OK)", function() {
@@ -8,7 +8,7 @@ GET http://localhost:8080/users
 %}
 
 ### Create
-POST http://localhost:8080/users
+POST http://{{ host }} /users
 Content-Type: application/json
 
 {
@@ -25,7 +25,7 @@ Content-Type: application/json
 %}
 
 ### One
-GET http://localhost:8080/users/{{ userId }}
+GET http://{{ host }} /users/{{ userId }}
 
 > {%
     client.test("Запит успішний (200 OK)", function() {
@@ -38,7 +38,7 @@ GET http://localhost:8080/users/{{ userId }}
 %}
 
 ### Update
-PUT http://localhost:8080/users/{{ userId }}
+PUT http://{{ host }} /users/{{ userId }}
 Content-Type: application/json
 
 {
@@ -60,7 +60,7 @@ Content-Type: application/json
 
 
 ### One [Re-check after Update]
-GET http://localhost:8080/users/{{ userId }}
+GET http://{{ host }} /users/{{ userId }}
 
 > {%
     client.test("Запит успішний (200 OK)", function() {
@@ -76,7 +76,7 @@ GET http://localhost:8080/users/{{ userId }}
 
 
 ### Delete
-DELETE http://localhost:8080/users/{{ userId }}
+DELETE http://{{ host }} /users/{{ userId }}
 
 > {%
     client.test("Запит успішний (204 OK)", function() {
@@ -85,7 +85,7 @@ DELETE http://localhost:8080/users/{{ userId }}
 %}
 
 ### Delete [Re-check]
-DELETE http://localhost:8080/users/{{ userId }}
+DELETE http://{{ host }} /users/{{ userId }}
 
 > {%
     client.test("юзер не знайдений (404 OK)", function() {
@@ -94,7 +94,7 @@ DELETE http://localhost:8080/users/{{ userId }}
 %}
 
 ### One [Re-check after Delete]
-GET http://localhost:8080/users/{{ userId }}
+GET http://{{ host }} /users/{{ userId }}
 
 > {%
     client.test("юзер не знайдений (404 OK)", function() {

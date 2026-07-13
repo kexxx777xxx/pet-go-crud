@@ -4,8 +4,8 @@ import {randomIntBetween, randomString} from 'https://jslib.k6.io/k6-utils/1.4.0
 
 const HOST = 'http://app:8080'
 export const options = {
-    vus: 20,           // 20 віртуальних юзерів одночасно
-    duration: '100s',   // ганяємо 10 секунд
+    vus: 2000,           // 20 віртуальних юзерів одночасно
+    duration: '10s',   // ганяємо 10 секунд
 };
 
 export default function () {

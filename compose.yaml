@@ -1,5 +1,6 @@
 services:
   app:
+
     environment:
       GIN_MODE: release
     restart: always
@@ -8,14 +9,48 @@ services:
     volumes:
       - ./:/app
     ports:
-      - "8080:8080"
+      - "8082:8080"
+
+  prod:
+    build:
+      target: scratch
+    ports:
+      - "8081:8080"
+
+  dev:
+    build:
+      target: alpine
+    ports:
+      - "8083:8080"
 
   k6:
     image: grafana/k6
     volumes:
       - ./tests/k6/load.js:/scripts/load.js
     command: run /scripts/load.js
-    depends_on:
-      - app
     profiles:
       - test
+    depends_on:
+      - app
+      - prod
+
+  go:
+    entrypoint: go
+    working_dir: /app
+    image: cosmtrek/air
+    volumes:
+      - ./:/app
+      - gomod:/go/pkg/mod        # кеш модулів
+      - gobuild:/root/.cache/go-build  # кеш компіляції
+
+  lint:
+    entrypoint: [golangci-lint]
+    command: [run]
+    working_dir: /app
+    image: golangci/golangci-lint:v2.12.2
+    volumes:
+      - ./:/app
+
+volumes:
+  gomod:
+  gobuild:

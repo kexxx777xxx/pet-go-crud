@@ -1,7 +1,9 @@
 package user
 
 import (
+	"cmp"
 	"errors"
+	"slices"
 	"sync"
 	"sync/atomic"
 )
@@ -16,23 +18,24 @@ type Store struct {
 
 func NewStore() *Store {
 	return &Store{
-		users:     make(map[int]User),
-		currentID: atomic.Uint64{},
+		users: make(map[int]User),
 	}
-}
-
-func (s *Store) nextID() int {
-	return int(s.currentID.Add(1))
 }
 
 func (s *Store) List() []User {
 	s.mu.RLock()
-	defer s.mu.RUnlock()
 
 	list := make([]User, 0, len(s.users))
 	for _, u := range s.users {
 		list = append(list, u)
 	}
+
+	s.mu.RUnlock()
+
+	slices.SortFunc(list, func(a, b User) int {
+		return cmp.Compare(a.ID, b.ID)
+	})
+
 	return list
 }
 
@@ -52,7 +55,7 @@ func (s *Store) Create(in UserInput) User {
 	defer s.mu.Unlock()
 
 	u := User{
-		ID:    s.nextID(),
+		ID:    int(s.currentID.Add(1)),
 		Name:  in.Name,
 		Email: in.Email,
 	}
